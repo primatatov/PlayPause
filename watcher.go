@@ -44,8 +44,7 @@ var (
 	procRegSetValueExW = advapi32.NewProc("RegSetValueExW")
 	procRegDeleteValW  = advapi32.NewProc("RegDeleteValueW")
 	procRegCloseKey    = advapi32.NewProc("RegCloseKey")
-
-	// Глобальные ссылки, чтобы сборщик мусора Go не переместил и не удалил COM-объект
+	
 	globalClient *notificationClient
 	globalVtbl   *notificationClientVtbl
 )
@@ -90,7 +89,7 @@ func (c *notificationClient) onDefaultDeviceChanged(flow int32, role int32, pwst
 		c.mu.Lock()
 		c.currentDefaultID = newID
 		c.mu.Unlock()
-		fmt.Printf("[%s] Активный выход теперь: %s\n", time.Now().Format("15:04:05"), newID)
+		fmt.Printf("[%s] Active output changed to: %s\n", time.Now().Format("15:04:05"), newID)
 	}
 }
 
@@ -114,7 +113,7 @@ func (c *notificationClient) onDeviceStateChanged(pwstrDeviceId uintptr, dwNewSt
 	c.mu.Unlock()
 
 	go func(disconnectedID string) {
-		fmt.Printf("[%s] Активные наушники отключены (%s) -> строгая пауза...\n", time.Now().Format("15:04:05"), disconnectedID)
+		fmt.Printf("[%s] Active headphones disconnected (%s) -> pausing...\n", time.Now().Format("15:04:05"), disconnectedID)
 		time.Sleep(40 * time.Millisecond)
 
 		wasMuted := getMute()
@@ -128,7 +127,7 @@ func (c *notificationClient) onDeviceStateChanged(pwstrDeviceId uintptr, dwNewSt
 			time.Sleep(150 * time.Millisecond)
 			setMute(false)
 		}
-		fmt.Printf("[%s] Готово.\n", time.Now().Format("15:04:05"))
+		fmt.Printf("[%s] Done.\n", time.Now().Format("15:04:05"))
 	}(devID)
 }
 
@@ -147,11 +146,11 @@ func startBackgroundWatcher() {
 	}
 
 	if err := cmd.Start(); err != nil {
-		fmt.Printf("Ошибка запуска фонового процесса: %v\n", err)
+		fmt.Printf("Failed to start background process: %v\n", err)
 		return
 	}
 
-	fmt.Printf("Фоновое наблюдение запущено (PID: %d).\n", cmd.Process.Pid)
+	fmt.Printf("Background monitor started (PID: %d).\n", cmd.Process.Pid)
 }
 
 func stopBackgroundWatcher(silent bool) {
@@ -188,9 +187,9 @@ func stopBackgroundWatcher(silent bool) {
 
 	if !silent {
 		if killed > 0 {
-			fmt.Printf("Фоновое наблюдение остановлено (завершено процессов: %d).\n", killed)
+			fmt.Printf("Background monitor stopped (terminated processes: %d).\n", killed)
 		} else {
-			fmt.Println("Фоновый процесс не запущен.")
+			fmt.Println("Background process is not running.")
 		}
 	}
 }
@@ -202,7 +201,7 @@ func setAutostart(enable bool) {
 	var hKey uintptr
 	ret, _, _ := procRegOpenKeyExW.Call(HKEY_CURRENT_USER, uintptr(unsafe.Pointer(subKey)), 0, KEY_SET_VALUE, uintptr(unsafe.Pointer(&hKey)))
 	if ret != 0 {
-		fmt.Printf("Ошибка доступа к реестру (код %d).\n", ret)
+		fmt.Printf("Registry access error (code %d).\n", ret)
 		return
 	}
 	defer procRegCloseKey.Call(hKey)
@@ -223,18 +222,18 @@ func setAutostart(enable bool) {
 
 		ret, _, _ = procRegSetValueExW.Call(hKey, uintptr(unsafe.Pointer(valName)), 0, REG_SZ, uintptr(unsafe.Pointer(&cmdUTF16[0])), uintptr(byteLen))
 		if ret == 0 {
-			fmt.Printf("Добавлено в автозагрузку Windows: %s\n", cmdLine)
+			fmt.Printf("Added to Windows startup: %s\n", cmdLine)
 		} else {
-			fmt.Printf("Ошибка записи в автозагрузку (код %d).\n", ret)
+			fmt.Printf("Failed to write startup registry key (code %d).\n", ret)
 		}
 	} else {
 		ret, _, _ = procRegDeleteValW.Call(hKey, uintptr(unsafe.Pointer(valName)))
 		if ret == 0 {
-			fmt.Println("Удалено из автозагрузки Windows.")
+			fmt.Println("Removed from Windows startup.")
 		} else if ret == 2 {
-			fmt.Println("Запись в автозагрузке не найдена.")
+			fmt.Println("Startup registry entry not found.")
 		} else {
-			fmt.Printf("Ошибка удаления из автозагрузки (код %d).\n", ret)
+			fmt.Printf("Failed to remove startup registry key (code %d).\n", ret)
 		}
 	}
 }
@@ -259,7 +258,7 @@ func startWatcher(hideConsole bool) {
 		uintptr(unsafe.Pointer(&enumerator)),
 	)
 	if ret != 0 || enumerator == 0 {
-		fmt.Println("Ошибка инициализации MMDeviceEnumerator")
+		fmt.Println("Failed to initialize MMDeviceEnumerator")
 		return
 	}
 	defer release(enumerator)
@@ -300,12 +299,12 @@ func startWatcher(hideConsole bool) {
 	vtableEnum := *(*[10]uintptr)(unsafe.Pointer(*(*uintptr)(unsafe.Pointer(enumerator))))
 	ret, _, _ = syscall.SyscallN(vtableEnum[6], enumerator, uintptr(unsafe.Pointer(globalClient)))
 	if ret != 0 {
-		fmt.Println("Ошибка регистрации IMMNotificationClient")
+		fmt.Println("Failed to register IMMNotificationClient")
 		return
 	}
 
 	if !hideConsole {
-		fmt.Printf("[%s] Наблюдение запущено. Текущий выход: %s\n", time.Now().Format("15:04:05"), globalClient.currentDefaultID)
+		fmt.Printf("[%s] Monitor started. Current output: %s\n", time.Now().Format("15:04:05"), globalClient.currentDefaultID)
 	}
 
 	var msg [7]uintptr

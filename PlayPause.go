@@ -7,23 +7,23 @@ import (
 )
 
 func printHelp() {
-	fmt.Println("Использование: PlayPause.exe [команды...]")
-	fmt.Println("\nДоступные команды (можно указывать несколько подряд):")
-	fmt.Println("  pause               - поставить на паузу (строгий выключатель)")
-	fmt.Println("  play                - запустить воспроизведение (строгий включатель)")
-	fmt.Println("  playpause           - переключить пауза/воспроизведение")
-	fmt.Println("  stop                - остановить воспроизведение")
-	fmt.Println("  next                - следующий трек")
-	fmt.Println("  prev                - предыдущий трек")
-	fmt.Println("  mute, quiet, off    - выключить звук (Mute)")
-	fmt.Println("  sound, on           - включить звук (Unmute)")
-	fmt.Println("  watch               - запустить мониторинг отключения наушников в фоне")
-	fmt.Println("  watch-fg            - запустить мониторинг в текущем окне консоли с логом")
-	fmt.Println("  --daemon            - прямой запуск мониторинга без окна консоли (для автозагрузки)")
-	fmt.Println("  stopwatch, unwatch  - остановить фоновый мониторинг")
-	fmt.Println("  autostart           - добавить фоновый мониторинг в автозагрузку Windows")
-	fmt.Println("  noautostart         - убрать из автозагрузки Windows")
-	fmt.Println("  help, h, ?          - показать эту справку")
+	fmt.Println("Usage: PlayPause.exe [commands...]")
+	fmt.Println("\nAvailable commands (can be chained):")
+	fmt.Println("  pause               - pause playback (strict off-switch)")
+	fmt.Println("  play                - start playback (strict on-switch)")
+	fmt.Println("  playpause           - toggle play/pause")
+	fmt.Println("  stop                - stop playback")
+	fmt.Println("  next                - next track")
+	fmt.Println("  prev                - previous track")
+	fmt.Println("  mute, quiet, off    - mute system audio")
+	fmt.Println("  sound, on           - unmute system audio")
+	fmt.Println("  watch               - start background headphones disconnect monitor")
+	fmt.Println("  watch-fg            - run monitor in foreground console with live logs")
+	fmt.Println("  --daemon            - internal flag to run monitor without console window")
+	fmt.Println("  stopwatch, unwatch  - stop background monitor")
+	fmt.Println("  autostart           - add background monitor to Windows startup")
+	fmt.Println("  noautostart         - remove from Windows startup")
+	fmt.Println("  help, h, ?          - show this help message")
 }
 
 func main() {
@@ -77,7 +77,7 @@ func main() {
 		case "sound", "on":
 			setMute(false)
 		default:
-			fmt.Printf("Неизвестная команда: %s\n\n", arg)
+			fmt.Printf("Unknown command: %s\n\n", arg)
 			printHelp()
 			return
 		}

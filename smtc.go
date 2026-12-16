@@ -18,7 +18,7 @@ var (
 	procWinCreateString = combase.NewProc("WindowsCreateString")
 	procWinDeleteString = combase.NewProc("WindowsDeleteString")
 
-	IID_IAsyncInfo                                             = GUID{0x00000036, 0x0000, 0x0000, [8]byte{0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46}}
+	IID_IAsyncInfo                                               = GUID{0x00000036, 0x0000, 0x0000, [8]byte{0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46}}
 	IID_IGlobalSystemMediaTransportControlsSessionManagerStatics = GUID{0x2050C4EE, 0x11A0, 0x57DE, [8]byte{0xAE, 0xD7, 0xC9, 0x7C, 0x70, 0x33, 0x82, 0x45}}
 )
 
@@ -64,9 +64,9 @@ func waitAsyncMTA(asyncOp uintptr) bool {
 	return false
 }
 
-// smtcCommand (индексы vtable IGlobalSystemMediaTransportControlsSession):
-// 10 = TryPlayAsync (строгий включатель)
-// 11 = TryPauseAsync (строгий выключатель)
+// smtcCommand (vtable IGlobalSystemMediaTransportControlsSession):
+// 10 = TryPlayAsync
+// 11 = TryPauseAsync
 // 12 = TryStopAsync
 // 16 = TrySkipNextAsync
 // 17 = TrySkipPreviousAsync
@@ -128,7 +128,7 @@ func smtcCommand(methodIdx int) bool {
 		vtableMgr := *(*[10]uintptr)(unsafe.Pointer(*(*uintptr)(unsafe.Pointer(sessionMgr))))
 		ret, _, _ = syscall.SyscallN(vtableMgr[6], sessionMgr, uintptr(unsafe.Pointer(&session)))
 		if ret != 0 || session == 0 {
-			fmt.Println("[SMTC] Нет активной медиасессии.")
+			fmt.Println("[SMTC] No active media session.")
 			done <- false
 			return
 		}
